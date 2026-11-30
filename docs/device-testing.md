@@ -16,23 +16,27 @@ Configuración de Android: `minSdk` 24, `compileSdk` 37 y `targetSdk` 36. Los va
 
 ## Teléfono
 
-Pendiente: modelo y versión de Android. No se anota el número de serie.
+Redmi Note 13 Pro+ 5G (23090RA98G), Android 16 (API 36), arm64-v8a. No se anota el número de serie.
 
-## Comprobaciones pendientes
+## Comprobaciones
 
-El usuario decidió dejar las pruebas en el teléfono para el final. **Nada de esta lista se ha probado todavía.**
+El usuario decidió dejar las pruebas en el teléfono para el final. Se retomaron el 2026-11-30. Solo está comprobado
+lo que aparece marcado.
 
 ### Requieren el SDK de Android
 
-- [ ] Completar el asistente de Android Studio, sin el emulador, e instalar los componentes del plan.
+- [x] Completar el asistente de Android Studio e instalar los componentes del plan: plataformas 36 y 37.0,
+      Build-Tools 36.0.0, Platform-Tools, Command-line Tools 22.0, NDK 28.2.13676358 y CMake 4.1.2. El asistente
+      también instaló el emulador y una imagen de Android, que no se usan.
 - [ ] Aceptar las licencias con `flutter doctor --android-licenses` (lo hace el usuario).
 - [ ] Comprobar que `flutter doctor` no informe de problemas en "Android toolchain".
-- [ ] Generar el APK de depuración.
-- [ ] Confirmar que el APK compile con la orientación vertical y los temas de inicio (Tarea 6).
+- [x] Generar el APK de depuración (2026-11-30, 6,6 minutos la primera vez).
+- [x] Confirmar que el APK compile con la orientación vertical y los temas de inicio (Tarea 6). En el APK,
+      `screenOrientation` es `portrait` y `app_background` es `#CFE0EA`. Falta verlo en el teléfono.
 
 ### Requieren el teléfono
 
-- [ ] Comprobar que `flutter devices` lo muestre y que tenga Android 7 (API 24) o posterior.
+- [x] Comprobar que `flutter devices` lo muestre y que tenga Android 7 (API 24) o posterior.
 - [ ] Abrir la app y comprobar que la pantalla no se apague (Tarea 1).
 - [ ] Comprobar que la app quede en vertical y que el fondo de inicio sea `#CFE0EA` con los temas claro y oscuro.
 - [ ] Comparar las fuentes de audio con la guitarra y medir el rendimiento (Tarea 7).
@@ -66,4 +70,14 @@ Estos datos salen del código de `record` 7.2.0 y `record_android` 2.3.0. **No s
 | `Cabin-Regular.ttf` | `000cb4e6208ed687cc7f8a2ed6cdda5f9e2dcb84ac3eeba4818e1b985516fe6f` |
 | `Cabin-Bold.ttf` | `6a88be627ca9fd44fa011aada32f5207c3149f026fcaef04bf3ebce2e9798fd9` |
 
-- [ ] Comprobar que el APK incluya las dos fuentes y `OFL.txt` (requiere el SDK de Android).
+- [x] Comprobar que el APK incluya las dos fuentes y `OFL.txt` (APK de depuración, 2026-11-30).
+
+## APK de depuración (2026-11-30)
+
+- **Versiones de Android:** `minSdk` 24, `compileSdk` 37 y `targetSdk` 36. Nombre e ID correctos: `Maxi Tuner` y
+  `com.maxituner.maxi_tuner`.
+- **Permisos:** `RECORD_AUDIO`, `INTERNET` y el permiso interno `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. En esta
+  versión, `INTERNET` viene de la plantilla de Flutter para depuración. **La versión release no debe incluirlo**;
+  se comprueba en la Tarea 8.
+- **Licencias del SDK:** para instalar los componentes y compilar bastó `android-sdk-license`, aceptada en el
+  asistente. En la última comprobación, `flutter doctor` todavía indicaba que faltaban otras por aceptar.
