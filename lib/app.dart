@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'core/music/notes.dart';
 import 'core/tuner/tuner_contract.dart';
 
 /// Owns the controller and tells it when the app goes to or from the
@@ -60,46 +59,5 @@ class _MaxiTunerAppState extends State<MaxiTunerApp>
     title: 'Maxi Tuner',
     debugShowCheckedModeBanner: false,
     home: widget.buildHome(_controller),
-  );
-}
-
-/// Temporary screen until the final UI is connected.
-class PlaceholderScreen extends StatelessWidget {
-  const PlaceholderScreen({super.key, required this.controller});
-
-  final TunerController controller;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: ValueListenableBuilder(
-        valueListenable: controller.state,
-        builder: (context, state, _) => switch (state) {
-          TunerStarting() => const Text('Iniciando…'),
-          TunerListening(reading: null) => const Text('Toca una cuerda'),
-          TunerListening(:final reading?) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${noteName(reading.midiNote)}${noteOctave(reading.midiNote)}',
-              ),
-              Text('${reading.cents.round()} cents'),
-            ],
-          ),
-          TunerPermissionRequired(openSettings: false) => FilledButton(
-            onPressed: controller.retry,
-            child: const Text('Permitir micrófono'),
-          ),
-          TunerPermissionRequired(openSettings: true) => FilledButton(
-            onPressed: controller.openSettings,
-            child: const Text('Abrir Ajustes'),
-          ),
-          TunerInterrupted() || TunerError() => FilledButton(
-            onPressed: controller.retry,
-            child: const Text('Reintentar'),
-          ),
-        },
-      ),
-    ),
   );
 }
