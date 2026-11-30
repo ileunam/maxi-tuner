@@ -67,7 +67,10 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await show(tester, 50);
     await tester.pump(const Duration(milliseconds: 16));
-    expect(painter(tester).position.value, lessThan(0));
+    expect(
+      painter(tester).position.value,
+      closeTo(advanceNeedle(-50, 50, const Duration(milliseconds: 16)), 0.001),
+    );
     final before = painter(tester).position.value;
     await tester.pump(const Duration(seconds: 5));
     expect(
