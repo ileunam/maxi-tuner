@@ -28,13 +28,28 @@ El usuario decidió dejar las pruebas en el teléfono para el final. **Nada de e
 - [ ] Aceptar las licencias con `flutter doctor --android-licenses` (lo hace el usuario).
 - [ ] Comprobar que `flutter doctor` no informe de problemas en "Android toolchain".
 - [ ] Generar el APK de depuración.
+- [ ] Confirmar que el APK compile con la orientación vertical y los temas de inicio (Tarea 6).
 
 ### Requieren el teléfono
 
 - [ ] Comprobar que `flutter devices` lo muestre y que tenga Android 7 (API 24) o posterior.
 - [ ] Abrir la app y comprobar que la pantalla no se apague (Tarea 1).
+- [ ] Comprobar que la app quede en vertical y que el fondo de inicio sea `#CFE0EA` con los temas claro y oscuro.
 - [ ] Comparar las fuentes de audio con la guitarra y medir el rendimiento (Tarea 7).
 - [ ] Conectar la UI, probar la versión final y revisar los permisos del APK (Tarea 8).
+
+### Qué revisar al probar la captura
+
+Estos datos salen del código de `record` 7.2.0 y `record_android` 2.3.0. **No se han probado en el teléfono.**
+
+- **Tamaño de los bloques:** en Android, `streamBufferSize` se mide en bytes. Si no se define, cada bloque ocupa
+  el doble del búfer mínimo de `AudioRecord` y solo se entrega cuando está lleno. En algunos teléfonos, esto
+  podría dar menos de 15 lecturas por segundo. En ese caso, probar con 4096 bytes: unos 46 ms de audio mono a
+  44,1 kHz, igual que el avance entre ventanas.
+- **Música de otras apps:** con `pauseResume`, la app pide el foco de audio. Otras apps podrían pausar su música
+  mientras el afinador escucha.
+- **Fuente de audio:** `record` no incluye los ajustes de Android al avisar de un cambio de configuración. La app
+  conserva los que pidió, así que la fuente del diagnóstico es la solicitada, no una confirmación de Android.
 
 ## Fuente Cabin
 

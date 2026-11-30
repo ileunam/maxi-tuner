@@ -1,16 +1,19 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+
+import 'app.dart';
+import 'core/audio/record_audio_source.dart';
+import 'core/tuner/permission_handler_permission.dart';
+import 'core/tuner/tuner_engine.dart';
 
 void main() {
-  runApp(const MainApp());
-}
-
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    MaxiTunerApp(
+      createController: () => TunerEngine(
+        source: RecordAudioSource(),
+        permission: PermissionHandlerPermission(),
+      ),
+      buildHome: (controller) => PlaceholderScreen(controller: controller),
+    ),
+  );
 }
