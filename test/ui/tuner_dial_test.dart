@@ -32,6 +32,18 @@ TunerDialPainter painter(WidgetTester tester) =>
     tester.widget<CustomPaint>(find.byKey(dialPaintKey)).painter!
         as TunerDialPainter;
 
+extension on PaintPattern {
+  /// The 21 marks of the scale, from -50 to +50 cents.
+  void scaleLines() {
+    for (var cents = -50; cents <= 50; cents += 5) {
+      line(
+        color: TunerColors.ink,
+        strokeWidth: cents == 0 ? 5 : (cents % 25 == 0 ? 3 : 1.5),
+      );
+    }
+  }
+}
+
 void main() {
   testWidgets('dibuja zona, marcas, aguja y eje en orden', (tester) async {
     await show(tester, 0);
@@ -39,11 +51,41 @@ void main() {
       find.byKey(dialPaintKey),
       paints
         ..path(color: TunerColors.zone)
-        ..line(color: TunerColors.ink, strokeWidth: 3)
-        ..path(color: TunerColors.needle)
+        ..scaleLines()
+        // The needle is drawn from the pivot, already rotated.
+        ..line(
+          p1: Offset.zero,
+          p2: const Offset(256, 0),
+          strokeWidth: 5,
+          color: TunerColors.needle,
+        )
+        ..rrect(
+          rrect: RRect.fromRectAndRadius(
+            Rect.fromCenter(center: const Offset(256, 0), width: 20, height: 8),
+            const Radius.circular(3),
+          ),
+          color: TunerColors.needle,
+        )
+        ..circle(x: 243, y: -5, radius: 5, color: TunerColors.needle)
+        ..circle(x: 243, y: 5, radius: 5, color: TunerColors.needle)
+        ..circle(x: 264, y: -5, radius: 5, color: TunerColors.needle)
+        ..circle(x: 264, y: 5, radius: 5, color: TunerColors.needle)
         ..circle(x: 30, y: 330, radius: 17, color: TunerColors.ink),
     );
-    expect(find.byKey(dialPaintKey), paintsExactlyCountTimes(#drawLine, 21));
+    expect(find.byKey(dialPaintKey), paintsExactlyCountTimes(#drawLine, 22));
+  });
+
+  testWidgets('la aguja en reposo es el hueso al 50 %', (tester) async {
+    await show(tester, null);
+    final resting = TunerColors.needle.withValues(alpha: 0.5);
+    expect(
+      find.byKey(dialPaintKey),
+      paints
+        ..scaleLines()
+        ..line(p1: Offset.zero, p2: const Offset(256, 0), color: resting)
+        ..rrect(color: resting)
+        ..circle(radius: 5, color: resting),
+    );
   });
 
   testWidgets('empieza en reposo, llega al destino y se detiene', (
