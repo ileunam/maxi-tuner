@@ -22,15 +22,87 @@ flutter build apk --release
 
 La primera vez que se abre, la app pide permiso para usar el micrófono.
 
+## Arquitectura
+
+La app tiene tres partes que solo se comunican a través de un contrato:
+
+- **El núcleo** (`lib/core/`), en Dart puro: captura el audio, detecta la nota y maneja los permisos y el ciclo de
+  vida. No sabe nada de la pantalla.
+- **El contrato** (`lib/core/tuner/tuner_contract.dart`): la interfaz `TunerController` y los estados que publica.
+- **La interfaz** (`lib/ui/`): dibuja el estado que recibe y solo puede pedir `retry()` y `openSettings()`.
+
+### Flujo del audio
+
+```text
+Micrófono
+   │  PCM de 16 bits, 44,1 kHz, mono (paquete record, fuente "unprocessed")
+   ▼
+RecordAudioSource ─────────── eventos: datos · interrupción · reanudación · fallo
+   ▼
+TunerEngine ───────────────── permisos (PermissionHandlerPermission) y ciclo de vida
+   │  AudioQueue: si se acumulan más de 250 ms de audio, descarta lo más antiguo
+   ▼
+PitchPipeline
+   │  WindowAssembler   ventanas de 4096 muestras, una nueva cada 2048
+   │  YinPitchDetector  frecuencia, confianza y nivel en dBFS
+   │  ReadingStabilizer mediana, cambios de nota y pérdida de la señal
+   ▼
+TunerController.state ─────── ValueListenable<TunerState>
+   ▼
+TunerScreen
+   ├─ TunerDial       aguja, escala y zona verde
+   ├─ NoteLabel       nota y octava
+   ├─ MaxiCompanion   Maxi y sus reacciones
+   └─ NoticePanel     avisos del micrófono
+```
+
+### Estados
+
+| Estado | Qué muestra la pantalla |
+|---|---|
+| `TunerStarting` | La aguja en reposo y a Maxi tranquilo |
+| `TunerListening` | La aguja, la nota y la reacción de Maxi, si hay lectura; si no, lo mismo que al arrancar |
+| `TunerPermissionRequired` | Un aviso para permitir el micrófono, o para abrir los Ajustes si Android ya no lo pregunta |
+| `TunerInterrupted` | Un aviso: otra app o una llamada tomó el micrófono |
+| `TunerError` | Un aviso para reintentar |
+
+La pantalla decide sola cuándo la nota está afinada: entra a ±5 cents y sale a más de ±7. Maxi usa el mismo
+criterio que la zona verde, así que nunca celebra con la aguja fuera de ella.
+
+### Ciclo de vida
+
+`MaxiTunerApp` (`lib/app.dart`) crea el controlador y lo libera al cerrar. Al pasar a segundo plano llama a
+`pause()`, que suelta el micrófono, y al volver llama a `resume()`. `TunerEngine` ejecuta las operaciones de una en
+una y descarta los resultados de una captura que ya terminó, así que un análisis tardío no puede mostrar una nota
+antigua ni volver a encender el micrófono en segundo plano.
+
+### Decisiones de diseño
+
+- **Sin red:** todo se procesa en el teléfono. El audio no se guarda ni se envía, y la versión release solo debe pedir el
+  permiso del micrófono (se comprobará al generarla).
+- **Análisis en el hilo principal:** YIN tarda unos pocos milisegundos por ventana. Si en el teléfono el p95 supera
+  los 4 ms, el diseño prevé moverlo a otro isolate.
+- **Dibujo propio:** la aguja, la nota con su ♯ y Maxi se dibujan con `CustomPainter`, sin paquetes de gráficos.
+- **Sin fotogramas innecesarios:** la aguja y Maxi usan un `Ticker` que se detiene cuando llegan a su posición, y
+  la pantalla no se redibuja si solo cambia el nivel de sonido.
+- **Pruebas sin micrófono:** `FakeTunerController` implementa el contrato. Lo usan las pruebas de la interfaz y la
+  vista previa (`lib/ui/preview_main.dart`).
+
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
+| `lib/main.dart`, `lib/app.dart` | Punto de entrada y ciclo de vida de la app |
 | `lib/core/audio/` | Captura del micrófono (paquete `record`, PCM de 16 bits) |
 | `lib/core/pitch/` | Ventanas de audio y detector YIN |
 | `lib/core/music/` | Conversión entre frecuencias, notas y cents |
-| `lib/core/tuner/` | Motor del afinador: permisos, estados y estabilización de la lectura |
-| `lib/ui/` | Pantalla de la aguja |
+| `lib/core/tuner/` | Contrato con la interfaz, motor, permisos y estabilización de la lectura |
+| `lib/ui/` | Pantalla: aguja, nota, avisos y accesibilidad |
+| `lib/ui/maxi/` | Dibujo, reacciones y animación de Maxi, y el icono de la app |
+| `lib/diagnostics/` | App de diagnóstico para medir en el teléfono; temporal, se quita antes de la versión final |
+| `test/` | Pruebas, con la misma organización que `lib/` |
+| `tool/` | Generador de los iconos de Android: `flutter test tool/generate_launcher_icons_test.dart` |
+| `assets/fonts/` | Fredoka y su licencia |
 | `docs/` | Diseños, planes y pruebas en el teléfono |
 
 ## Cómo detecta la nota: el algoritmo YIN
@@ -97,5 +169,5 @@ Esa diferencia evita que el indicador parpadee justo en el límite.
 
 - Algoritmo: A. de Cheveigné y H. Kawahara, "YIN, a fundamental frequency estimator for speech and music",
   *The Journal of the Acoustical Society of America*, 111(4), 2002.
-- Fuente [Cabin](https://github.com/impallari/Cabin), bajo la licencia SIL Open Font License 1.1
+- Fuente [Fredoka](https://github.com/googlefonts/Fredoka-One), bajo la licencia SIL Open Font License 1.1
   (`assets/fonts/OFL.txt`).
