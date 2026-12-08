@@ -5,6 +5,14 @@ Afinador cromático de guitarra para Android, sin anuncios ni conexión a intern
 Escucha el micrófono, reconoce la nota más cercana entre las 12 notas de la escala y muestra con una aguja cuántos
 cents le faltan o le sobran. No usa afinaciones ni cuerdas predefinidas: sirve para cualquier afinación.
 
+## Descargar
+
+[Descargar el APK de la última versión](https://github.com/ileunam/maxi-tuner/releases/latest/download/maxi-tuner.apk)
+(todas las versiones en [Releases](https://github.com/ileunam/maxi-tuner/releases)).
+
+Para instalarlo, abre el archivo en el teléfono y permite instalar apps de esa fuente cuando Android lo pida.
+Requiere Android 7 o posterior.
+
 ## Requisitos
 
 - Flutter 3.50 o posterior (Dart 3.14)
