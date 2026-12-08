@@ -72,7 +72,7 @@ class NoteLabelPainter extends CustomPainter {
       letterWidth + _gap + (sharp ? _sharpWidth + _gap : 0);
 
   static TextPainter _layout(String text, double size) => TextPainter(
-    text: TextSpan(text: text, style: cabin(size, bold: true)),
+    text: TextSpan(text: text, style: fredoka(size, bold: true)),
     textDirection: TextDirection.ltr,
     textScaler: TextScaler.noScaling,
   )..layout();
