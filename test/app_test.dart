@@ -91,7 +91,8 @@ void main() {
     ];
     for (final state in states) {
       controller.emit(state);
-      await tester.pumpAndSettle();
+      // Not pumpAndSettle: Maxi keeps wagging while the note is in tune.
+      await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull, reason: '$state');
     }
   });
