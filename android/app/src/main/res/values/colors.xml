@@ -2,4 +2,6 @@
 <resources>
     <!-- Same background as the tuner screen, in light and dark mode. -->
     <color name="app_background">#F4ECDF</color>
+    <!-- Background layer of the adaptive launcher icon. -->
+    <color name="ic_launcher_background">#F4ECDF</color>
 </resources>

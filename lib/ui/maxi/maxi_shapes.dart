@@ -90,21 +90,19 @@ const Offset maxiTailPivot = Offset(26, 112);
 const Offset maxiHeadPivot = Offset(80, 80);
 const Offset maxiEarPivot = Offset(73, 54);
 
-/// The outline is 5 wide, so each shape grows by half of it.
-const double _outlineGrow = 2.5;
-
 /// Draws every outline first and every fill after, so the curls merge into
-/// one silhouette.
+/// one silhouette. Each shape grows by half the outline's width.
 void paintFur(
   Canvas canvas,
   List<FurShape> shapes, {
   Color fill = TunerColors.fur,
   Color outline = TunerColors.ink,
+  double outlineWidth = 5,
 }) {
   final outlinePaint = Paint()..color = outline;
   final fillPaint = Paint()..color = fill;
   for (final shape in shapes) {
-    shape.paint(canvas, outlinePaint, grow: _outlineGrow);
+    shape.paint(canvas, outlinePaint, grow: outlineWidth / 2);
   }
   for (final shape in shapes) {
     shape.paint(canvas, fillPaint);
