@@ -74,7 +74,7 @@ Reemplaza a Cabin desde el rediseño con Maxi (2026-12-07).
 | `Fredoka-Variable.ttf` | `2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8` |
 | `OFL.txt` | `5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab` |
 
-- [ ] Comprobar que el APK incluya Fredoka y `OFL.txt`.
+- [x] Comprobar que el APK incluya Fredoka y `OFL.txt` (APK profile del rediseño, 2026-12-07).
 
 ## APK de depuración (2026-11-30)
 
@@ -85,3 +85,15 @@ Reemplaza a Cabin desde el rediseño con Maxi (2026-12-07).
   se comprueba en la Tarea 8.
 - **Licencias del SDK:** para instalar los componentes y compilar bastó `android-sdk-license`, aceptada en el
   asistente. En la última comprobación, `flutter doctor` todavía indicaba que faltaban otras por aceptar.
+
+## Rediseño con Maxi (2026-12-07)
+
+- **APK:** profile, arm64, 26,9 MB, de la rama `feature/maxi-design`. Con `aapt2`: `app_background` e
+  `ic_launcher_background` son `#F4ECDF`; incluye `mipmap-anydpi-v26/ic_launcher.xml`, los PNG del icono para
+  Android 7 y del primer plano adaptable, `Fredoka-Variable.ttf` y `OFL.txt`.
+- **Instalación:** por depuración inalámbrica, con la confirmación del usuario. Arranque en frío de 1,6 s, permiso
+  del micrófono conservado y sin errores en el registro.
+- **Prueba del usuario con la guitarra:** "está bien". Pidió que Maxi siguiera moviendo la cola un rato al apagarse
+  la nota afinada; se propuso mantenerlo unos 2 s y el usuario decidió dejarlo como está.
+- **No comprobado en el teléfono:** los avisos del micrófono, TalkBack, las animaciones reducidas, el texto grande
+  y la fluidez medida en modo profile. Las pruebas automáticas cubren esos casos.
