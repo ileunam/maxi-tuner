@@ -179,26 +179,42 @@ class TunerDialPainter extends CustomPainter {
     }
   }
 
+  /// A bar from the pivot with a bone at the tip, drawn at 0 cents and then
+  /// rotated.
   void _paintNeedle(Canvas canvas) {
-    final needle = Path()
-      ..addPolygon(const [
-        Offset(0, -5),
-        Offset(268, -1),
-        Offset(268, 1),
-        Offset(0, 5),
-      ], true);
+    const tip = 256.0;
+    final paint = Paint()
+      ..color = resting
+          ? TunerColors.needle.withValues(alpha: 0.5)
+          : TunerColors.needle;
     canvas
       ..save()
       ..translate(dialPivot.dx, dialPivot.dy)
       ..rotate(needleAngle(position.value))
-      ..drawPath(
-        needle,
+      ..drawLine(
+        Offset.zero,
+        const Offset(tip, 0),
         Paint()
-          ..color = resting
-              ? TunerColors.needle.withValues(alpha: 0.5)
-              : TunerColors.needle,
+          ..color = paint.color
+          ..strokeWidth = 5
+          ..strokeCap = StrokeCap.round,
       )
-      ..restore();
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: const Offset(tip, 0), width: 20, height: 8),
+          const Radius.circular(3),
+        ),
+        paint,
+      );
+    for (final end in const [
+      Offset(-13, -5),
+      Offset(-13, 5),
+      Offset(8, -5),
+      Offset(8, 5),
+    ]) {
+      canvas.drawCircle(const Offset(tip, 0) + end, 5, paint);
+    }
+    canvas.restore();
   }
 
   @override

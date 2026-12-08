@@ -51,9 +51,9 @@ class _NoticePanelState extends State<NoticePanel> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.title, style: cabin(26, bold: true)),
+          Text(widget.title, style: fredoka(26, bold: true)),
           const SizedBox(height: 4),
-          Text(widget.body, style: cabin(19)),
+          Text(widget.body, style: fredoka(19)),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _busy ? null : _run,
@@ -70,7 +70,7 @@ class _NoticePanelState extends State<NoticePanel> {
             child: Text(
               widget.actionLabel,
               textAlign: TextAlign.center,
-              style: cabin(21, bold: true, color: TunerColors.onInk),
+              style: fredoka(21, bold: true, color: TunerColors.onInk),
             ),
           ),
         ],

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/music/notes.dart';
 import '../core/tuner/tuner_contract.dart';
 import 'in_tune_tracker.dart';
+import 'maxi/maxi_companion.dart';
+import 'maxi/maxi_pose.dart';
 import 'note_label.dart';
 import 'notice_panel.dart';
 import 'tuner_dial.dart';
@@ -140,15 +142,28 @@ class _TunerScreenState extends State<TunerScreen> {
               minHeight: panelHeight,
               maxHeight: hasNotice ? height * 0.6 : panelHeight,
             ),
+            // Maxi needs the panel's width, so a notice hides him.
             child:
                 notice ??
-                (reading == null
-                    ? null
-                    : NoteLabel(
+                Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (reading != null)
+                      NoteLabel(
                         name: noteName(reading.midiNote),
                         octave: noteOctave(reading.midiNote),
                         scale: scale,
-                      )),
+                      ),
+                    MaxiCompanion(
+                      mood: maxiMood(
+                        hasReading: reading != null,
+                        inTune: _inTune,
+                      ),
+                      cents: reading?.cents,
+                      scale: scale,
+                    ),
+                  ],
+                ),
           ),
         ],
       ),

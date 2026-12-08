@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:maxi_tuner/core/tuner/fake_tuner_controller.dart';
 import 'package:maxi_tuner/core/tuner/tuner_contract.dart';
+import 'package:maxi_tuner/ui/maxi/maxi_companion.dart';
+import 'package:maxi_tuner/ui/maxi/maxi_pose.dart';
 import 'package:maxi_tuner/ui/note_label.dart';
 import 'package:maxi_tuner/ui/notice_panel.dart';
 import 'package:maxi_tuner/ui/tuner_dial.dart';
@@ -31,6 +33,9 @@ Future<void> show(
 }
 
 TunerDial dial(WidgetTester tester) => tester.widget(find.byType(TunerDial));
+
+MaxiMood mood(WidgetTester tester) =>
+    tester.widget<MaxiCompanion>(find.byType(MaxiCompanion)).mood;
 
 /// State, title, body, action and whether the action opens the settings.
 final notices = <(TunerState, String, String, String, bool)>[
@@ -210,6 +215,63 @@ void main() {
           await tester.tap(button);
           await tester.pumpAndSettle();
           expect(c.calls, hasLength(1));
+        }
+      });
+    }
+  }
+
+  testWidgets('Maxi aparece sin aviso y desaparece con cada aviso', (
+    tester,
+  ) async {
+    for (final state in [starting(), listening(), listening(midi: 45)]) {
+      await show(tester, FakeTunerController(state));
+      expect(find.byType(MaxiCompanion), findsOneWidget, reason: '$state');
+    }
+    for (final n in notices) {
+      await show(tester, FakeTunerController(n.$1));
+      expect(find.byType(MaxiCompanion), findsNothing, reason: '${n.$1}');
+    }
+  });
+
+  testWidgets('Maxi y el verde cambian juntos', (tester) async {
+    final c = FakeTunerController(listening());
+    await show(tester, c);
+    expect(mood(tester), MaxiMood.calm);
+
+    c.emit(listening(midi: 45, cents: 0));
+    await tester.pump();
+    expect((dial(tester).inTune, mood(tester)), (true, MaxiMood.happy));
+
+    c.emit(listening(midi: 45, cents: 6));
+    await tester.pump();
+    expect((dial(tester).inTune, mood(tester)), (true, MaxiMood.happy));
+
+    c.emit(listening(midi: 46, cents: 6));
+    await tester.pump();
+    expect((dial(tester).inTune, mood(tester)), (false, MaxiMood.attentive));
+  });
+
+  for (final size in const [Size(320, 568), Size(360, 760), Size(412, 915)]) {
+    for (final textScale in [1.0, 2.0]) {
+      testWidgets('la nota no toca a Maxi en $size con texto x$textScale', (
+        tester,
+      ) async {
+        for (final midi in [45, 56]) {
+          await show(
+            tester,
+            FakeTunerController(listening(midi: midi)),
+            size: size,
+            textScale: textScale,
+          );
+          expect(tester.takeException(), isNull);
+          final note =
+              tester.widget<CustomPaint>(find.byKey(notePaintKey)).painter!
+                  as NoteLabelPainter;
+          expect(
+            26 * note.scale + note.contentWidth,
+            lessThan(207 * note.scale),
+            reason: 'midi $midi',
+          );
         }
       });
     }

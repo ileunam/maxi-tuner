@@ -6,8 +6,10 @@ import 'package:maxi_tuner/ui/tuner_style.dart';
 Future<NoteLabelPainter> show(
   WidgetTester tester,
   String name,
-  int octave,
-) async {
+  int octave, {
+  double scale = 1,
+  double maxContentWidth = 174,
+}) async {
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
@@ -15,7 +17,12 @@ Future<NoteLabelPainter> show(
         child: SizedBox(
           width: 360,
           height: 200,
-          child: NoteLabel(name: name, octave: octave, scale: 1),
+          child: NoteLabel(
+            name: name,
+            octave: octave,
+            scale: scale,
+            maxContentWidth: maxContentWidth,
+          ),
         ),
       ),
     ),
@@ -56,5 +63,23 @@ void main() {
         );
       }
     }
+  });
+
+  testWidgets('reduce la nota si no cabe junto a Maxi', (tester) async {
+    const scale = 320 / 360;
+    final wide = await show(tester, 'G#', 3, scale: scale);
+    final natural = await show(
+      tester,
+      'G#',
+      3,
+      scale: scale,
+      maxContentWidth: double.infinity,
+    );
+    expect(natural.contentWidth, greaterThan(174 * scale));
+    expect(wide.contentWidth, closeTo(174 * scale, 0.01));
+
+    final a2 = await show(tester, 'A', 2);
+    final a2Free = await show(tester, 'A', 2, maxContentWidth: double.infinity);
+    expect(a2.contentWidth, a2Free.contentWidth);
   });
 }

@@ -55,22 +55,26 @@ Estos datos salen del código de `record` 7.2.0 y `record_android` 2.3.0. **No s
 - **Fuente de audio:** `record` no incluye los ajustes de Android al avisar de un cambio de configuración. La app
   conserva los que pidió, así que la fuente del diagnóstico es la solicitada, no una confirmación de Android.
 
-## Fuente Cabin
+## Fuente Fredoka
 
-- **Origen:** [`impallari/Cabin`](https://github.com/impallari/Cabin/tree/70efa8c3179359cc50b01ca184fec8a694156140),
-  commit `70efa8c3179359cc50b01ca184fec8a694156140`. Son los archivos de `fonts/TTF/` y el `OFL.txt` de la raíz,
-  sin modificar.
-- **Licencia:** SIL Open Font License 1.1, leída el 2026-11-29. Permite distribuir la fuente con la app si se
-  incluyen el aviso de copyright y la licencia. Por eso `OFL.txt` también se incluye en la app.
-- **Comprobaciones:** Regular (peso 400) y Bold (peso 700) son archivos estáticos. Incluyen A–G, los números y los
-  caracteres `áéíóúñÁÉÍÓÚÑ¿¡`. Ninguno incluye `♯` (U+266F), así que lo dibuja la UI.
+Reemplaza a Cabin desde el rediseño con Maxi (2026-12-07).
+
+- **Origen:** [`google/fonts`](https://github.com/google/fonts/tree/9fafeffb0e3eb30a65af162335a04498692279f8/ofl/fredoka),
+  commit `9fafeffb0e3eb30a65af162335a04498692279f8`, carpeta `ofl/fredoka`. `Fredoka[wdth,wght].ttf` se guarda sin
+  modificar como `assets/fonts/Fredoka-Variable.ttf`, junto con su `OFL.txt`. Según `METADATA.pb`, viene de
+  `googlefonts/Fredoka-One`, commit `35c584ff23450c9bcdf8819706e12fcdeefe1712`.
+- **Licencia:** SIL Open Font License 1.1, leída el 2026-12-07. No declara nombres reservados. Permite distribuir
+  la fuente con la app si se incluyen el aviso de copyright y la licencia, por eso `OFL.txt` va en la app.
+- **Comprobaciones:** es una fuente variable (ancho 75–125, peso 300–700); la app elige el peso con
+  `FontVariation`: 400 y 600. Incluye A–G, los números y `áéíóúñÁÉÍÓÚÑ¿¡`. No incluye `♯` (U+266F), así que lo
+  sigue dibujando la UI.
 
 | Archivo | SHA-256 |
 |---|---|
-| `Cabin-Regular.ttf` | `000cb4e6208ed687cc7f8a2ed6cdda5f9e2dcb84ac3eeba4818e1b985516fe6f` |
-| `Cabin-Bold.ttf` | `6a88be627ca9fd44fa011aada32f5207c3149f026fcaef04bf3ebce2e9798fd9` |
+| `Fredoka-Variable.ttf` | `2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8` |
+| `OFL.txt` | `5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab` |
 
-- [x] Comprobar que el APK incluya las dos fuentes y `OFL.txt` (APK de depuración, 2026-11-30).
+- [x] Comprobar que el APK incluya Fredoka y `OFL.txt` (APK profile del rediseño, 2026-12-07).
 
 ## APK de depuración (2026-11-30)
 
@@ -81,3 +85,15 @@ Estos datos salen del código de `record` 7.2.0 y `record_android` 2.3.0. **No s
   se comprueba en la Tarea 8.
 - **Licencias del SDK:** para instalar los componentes y compilar bastó `android-sdk-license`, aceptada en el
   asistente. En la última comprobación, `flutter doctor` todavía indicaba que faltaban otras por aceptar.
+
+## Rediseño con Maxi (2026-12-07)
+
+- **APK:** profile, arm64, 26,9 MB, de la rama `feature/maxi-design`. Con `aapt2`: `app_background` e
+  `ic_launcher_background` son `#F4ECDF`; incluye `mipmap-anydpi-v26/ic_launcher.xml`, los PNG del icono para
+  Android 7 y del primer plano adaptable, `Fredoka-Variable.ttf` y `OFL.txt`.
+- **Instalación:** por depuración inalámbrica, con la confirmación del usuario. Arranque en frío de 1,6 s, permiso
+  del micrófono conservado y sin errores en el registro.
+- **Prueba del usuario con la guitarra:** "está bien". Pidió que Maxi siguiera moviendo la cola un rato al apagarse
+  la nota afinada; se propuso mantenerlo unos 2 s y el usuario decidió dejarlo como está.
+- **No comprobado en el teléfono:** los avisos del micrófono, TalkBack, las animaciones reducidas, el texto grande
+  y la fluidez medida en modo profile. Las pruebas automáticas cubren esos casos.

@@ -12,12 +12,17 @@ class NoteLabel extends StatelessWidget {
     required this.name,
     required this.octave,
     required this.scale,
+    this.maxContentWidth = 174,
   });
 
   /// A letter, optionally followed by `#` or `♯`.
   final String name;
   final int octave;
   final double scale;
+
+  /// Room before Maxi, without the left margin and before [scale]. A wider
+  /// note shrinks to fit.
+  final double maxContentWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +34,7 @@ class NoteLabel extends StatelessWidget {
         sharp: name.length > 1,
         octave: octave,
         scale: scale,
+        maxContentWidth: maxContentWidth,
       ),
     );
   }
@@ -40,12 +46,14 @@ class NoteLabelPainter extends CustomPainter {
     required this.sharp,
     required this.octave,
     required this.scale,
+    this.maxContentWidth = double.infinity,
   });
 
   final String letter;
   final bool sharp;
   final int octave;
   final double scale;
+  final double maxContentWidth;
 
   static const double _letterSize = 136;
   static const double _octaveSize = 52;
@@ -56,15 +64,23 @@ class NoteLabelPainter extends CustomPainter {
   static const double _sharpTop = -_letterSize * 0.71;
   static const double _sharpBottom = _letterSize * 0.09;
 
-  /// Width without the left margin.
+  /// Width without the left margin, after shrinking and [scale].
   double get contentWidth {
+    final width = _naturalWidth();
+    return width * _fit(width) * scale;
+  }
+
+  double _naturalWidth() {
     final letterText = _layout(letter, _letterSize);
     final octaveText = _layout('$octave', _octaveSize);
     final width = _octaveX(letterText.width) + octaveText.width;
     letterText.dispose();
     octaveText.dispose();
-    return width * scale;
+    return width;
   }
+
+  double _fit(double width) =>
+      width > maxContentWidth ? maxContentWidth / width : 1;
 
   static double _sharpX(double letterWidth) => letterWidth + _gap;
 
@@ -72,7 +88,7 @@ class NoteLabelPainter extends CustomPainter {
       letterWidth + _gap + (sharp ? _sharpWidth + _gap : 0);
 
   static TextPainter _layout(String text, double size) => TextPainter(
-    text: TextSpan(text: text, style: cabin(size, bold: true)),
+    text: TextSpan(text: text, style: fredoka(size, bold: true)),
     textDirection: TextDirection.ltr,
     textScaler: TextScaler.noScaling,
   )..layout();
@@ -81,11 +97,14 @@ class NoteLabelPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final letterText = _layout(letter, _letterSize);
     final octaveText = _layout('$octave', _octaveSize);
-    // From here on, (0, 0) is the start of the baseline.
+    final fit = _fit(_octaveX(letterText.width) + octaveText.width);
+    // From here on, (0, 0) is the start of the baseline, so shrinking keeps
+    // the baseline in place.
     canvas
       ..save()
       ..scale(scale)
-      ..translate(_origin.dx, _origin.dy);
+      ..translate(_origin.dx, _origin.dy)
+      ..scale(fit);
     _paintOnBaseline(canvas, letterText, 0);
     if (sharp) {
       canvas.drawPath(
@@ -140,5 +159,6 @@ class NoteLabelPainter extends CustomPainter {
       letter != oldDelegate.letter ||
       sharp != oldDelegate.sharp ||
       octave != oldDelegate.octave ||
-      scale != oldDelegate.scale;
+      scale != oldDelegate.scale ||
+      maxContentWidth != oldDelegate.maxContentWidth;
 }
