@@ -66,7 +66,31 @@ class _TunerScreenState extends State<TunerScreen> {
     _readState();
   }
 
-  void _onState() => setState(_readState);
+  void _onState() {
+    final next = widget.controller.state.value;
+    // The engine publishes after every analyzed block, also when only the
+    // level changed. The screen does not show the level, so skip the rebuild
+    // and let the screen stay idle while nothing moves.
+    if (_looksTheSame(_state, next)) {
+      _state = next;
+      return;
+    }
+    setState(_readState);
+  }
+
+  static bool _looksTheSame(TunerState a, TunerState b) => switch ((a, b)) {
+    (TunerListening(reading: final r1), TunerListening(reading: final r2)) =>
+      identical(r1, r2),
+    (TunerStarting(), TunerStarting()) => true,
+    (TunerInterrupted(), TunerInterrupted()) => true,
+    (
+      TunerPermissionRequired(openSettings: final s1),
+      TunerPermissionRequired(openSettings: final s2),
+    ) =>
+      s1 == s2,
+    (TunerError(reason: final e1), TunerError(reason: final e2)) => e1 == e2,
+    _ => false,
+  };
 
   void _readState() {
     _state = widget.controller.state.value;

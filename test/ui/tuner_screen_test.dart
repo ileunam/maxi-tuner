@@ -276,4 +276,25 @@ void main() {
       });
     }
   }
+
+  testWidgets('no redibuja si solo cambia el nivel de sonido', (tester) async {
+    final c = FakeTunerController(listening());
+    await show(tester, c);
+    await tester.pump(const Duration(seconds: 1));
+    for (final level in [-50.0, -40.0, -45.0]) {
+      c.emit(TunerListening(levelDbfs: level));
+      expect(tester.binding.hasScheduledFrame, isFalse, reason: '$level');
+    }
+
+    // Out of tune, so Maxi does not wag and the screen can settle.
+    final note = listening(midi: 45, cents: 20) as TunerListening;
+    c.emit(note);
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pumpAndSettle();
+    c.emit(TunerListening(reading: note.reading, levelDbfs: -30));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    c.emit(permission(openSettings: false));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+  });
 }
